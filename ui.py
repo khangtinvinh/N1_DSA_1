@@ -3,12 +3,12 @@ import streamlit as st
 import plotly.graph_objects as go
 from utils import outcomes, loans, statuses, columns, csv_bytes
 
-blue, teal, ice = "#7599AB", "#F5C75D", "#A7CCBD"
+blue, teal, ice = "#91ABED", "#9FD7F9", "#CFEBFC"
 
 
 def plot(fig, height=235):
     fig.update_layout(height=height, margin=dict(l=52 if fig.layout.showlegend else 38, r=12, b=82 if fig.layout.showlegend else 48, t=12) if fig.data[0].type=="bar" else dict(l=0,r=0,b=0,t=8),
-                      font=dict(color="#435D70", size=12), showlegend=bool(fig.layout.showlegend),
+                      font=dict(color="#264464", size=12), showlegend=bool(fig.layout.showlegend),
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
     st.plotly_chart(fig, theme=None, config={"displayModeBar": False, "scrollZoom": False})
 

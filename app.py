@@ -67,7 +67,7 @@ if snow_enabled:
     # Dùng hạt giống cố định để tránh đổi vị trí tuyết khi tương tác.
     rng = Random(25)
     flakes = []
-    for _ in range(100):
+    for _ in range(54):
         flakes.append(
             f'<i style="left:{rng.randrange(100)}%;width:{rng.randint(2, 5)}px;'
             f'animation-duration:{rng.randint(12, 25)}s;'

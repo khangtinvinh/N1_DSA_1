@@ -5,6 +5,7 @@ from pathlib import Path
 from timeit import timeit
 import pandas as pd
 import streamlit as st
+from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 from sklearn.linear_model import LogisticRegression
@@ -16,15 +17,17 @@ statuses = {"not_contacted": "Chưa liên hệ", "contacted": "Đã liên hệ",
 outcomes = {"unknown": "Chưa rõ", "success": "Thành công", "failure": "Thất bại", "other": "Khác"}
 loans = {"no": "Không", "yes": "Có"}
 
-def split_by_order(data):
-    # Tính vị trí ranh giới của ba khối liên tiếp.
-    train_end = int(len(data) * 0.70)
-    validation_end = int(len(data) * 0.85)
-    return (
-        data.iloc[:train_end].copy(),
-        data.iloc[train_end:validation_end].copy(),
-        data.iloc[validation_end:].copy(),
-    ) 
+def split_data(data):
+    # Chia phân tầng theo nhãn đăng ký như notebook của nhóm.
+    training, remaining = train_test_split(
+        data, test_size=0.30, random_state=42, stratify=data["subscribed"]
+    )
+    validation, test = train_test_split(
+        remaining, test_size=0.50, random_state=42, stratify=remaining["subscribed"]
+    )
+    # Chỉ khôi phục thứ tự nguồn trong tập kiểm thử để đối chiếu Top-K.
+    return training, validation, test.sort_index()
+
 
 def prepare_features(data):
     # Giữ nguyên hai cột số và mã hóa kết quả chiến dịch trước.
@@ -98,11 +101,11 @@ def precision_at_k(selected, labels_by_id):
 
 @st.cache_resource(show_spinner=False)
 def train():
-    # Chỉ học từ 70% đầu. Hai phần còn lại dùng để mô phỏng và đánh giá.
+    # Chỉ học từ 70% hồ sơ được chọn phân tầng. Hai phần còn lại dùng để mô phỏng và đánh giá.
     raw = pd.read_csv(ROOT / "data/bank-full.csv", sep=";", usecols=feature_columns + ["y"])
     raw["record_id"] = [f"KH{i:05d}" for i in range(1, len(raw) + 1)]
     raw["subscribed"] = raw.pop("y").map({"yes": 1, "no": 0})
-    training, validation, test = split_by_order(raw)
+    training, validation, test = split_data(raw)
     model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
     model.fit(prepare_features(training), training["subscribed"])
     return model, validation, test
@@ -170,12 +173,14 @@ def evaluate():
     labels = test.set_index("record_id")["subscribed"].to_dict()
     candidates = score_profiles(model, test)[["record_id", "score"]].to_dict("records")
     sample = score_profiles(model, validation)[["record_id", "score"]].to_dict("records")
+    random_rate = 100 * test["subscribed"].mean()
     rows = []
     for k in [100, 300, 500]:
         selected = top_k_heap(candidates, k)
         assert top_k_heap(sample, k) == top_k_sort(sample, k)
         rows.append({"K": k, "Logistic": 100 * precision_at_k(selected, labels),
                      "Thứ tự nguồn": 100 * precision_at_k(candidates[:k], labels),
+                     "Ngẫu nhiên kỳ vọng": random_rate,
                      "Heap": timeit(lambda: top_k_heap(sample, k), number=10) * 100,
                      "Sorting": timeit(lambda: top_k_sort(sample, k), number=10) * 100})
     return pd.DataFrame(rows)

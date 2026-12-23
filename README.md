@@ -2,6 +2,8 @@
 
 Ứng dụng mô phỏng cho bài nhóm DSA. Dùng Python 3.12. Giải nén toàn bộ ZIP trước khi chạy. Windows mở Mo_Streamlit.bat, lần đầu cần Internet để cài thư viện. Để dừng máy chủ nhấn Ctrl+C trong cửa sổ lệnh.
 
+Giao diện Navy Cobalt. Tuyết rơi bật mặc định trong phiên mới. Có thể tắt trên thanh điều hướng. Trên điện thoại, vuốt ngang thanh menu để xem thêm trang.
+
 ## Chạy bằng Terminal
 
 Mở thư mục có app.py rồi chạy lần lượt
@@ -21,7 +23,7 @@ python -m streamlit run app.py
 2. Trong Hồ sơ khách hàng, tải CSV mẫu, thêm mã mới, tìm theo mã và thử cập nhật trạng thái. Tệp CSV dùng UTF-8, cột record_id, balance (EUR nguyên), previous (số nguyên không âm), poutcome (unknown, failure, success, other), housing và loan (yes hoặc no). contact_status tùy chọn nhận not_contacted, contacted hoặc declined. Nhập CSV thay thế toàn bộ danh sách sau xác nhận.
 3. Chấm điểm một hồ sơ hoặc tải bảng điểm của cả phiên. Điểm CSV là xác suất 0–1, trên giao diện là phần trăm.
 4. Tại Danh sách ưu tiên chọn K và đổi giữa Heap và Sorting. Thử ghi nhận kết quả rồi xem hồ sơ tiếp theo được đưa vào danh sách. Xuất Top-K để lấy danh sách gọi. Để lưu mọi thay đổi, xuất toàn bộ CSV tại Hồ sơ khách hàng trước khi tải lại hoặc đóng trang. Mỗi phiên có kho riêng.
-5. Đánh giá mô hình dùng dữ liệu lịch sử cố định. Mô hình học một lần trong bộ nhớ đệm máy chủ từ 70% dòng đầu. 15% tiếp theo dùng minh họa và đo thời gian, 15% cuối để kiểm thử. Số dư, số lần liên hệ trước, thành công trước đây và hai trạng thái vay được chuẩn hóa trong cùng pipeline. Mã và nhãn đăng ký không tham gia chấm điểm.
+5. Đánh giá mô hình dùng dữ liệu lịch sử cố định. Dữ liệu được chia ngẫu nhiên phân tầng theo subscribed với random_state=42 ở cả hai lần chia. Mô hình học trên 70% hồ sơ, 15% dùng minh họa và đo thời gian, 15% dùng kiểm thử. Tập kiểm thử được sắp lại theo chỉ mục gốc để so sánh với thứ tự nguồn. Đường đứt nét thể hiện tỷ lệ đăng ký chung của tập kiểm thử. Số dư, số lần liên hệ trước, thành công trước đây và hai trạng thái vay được chuẩn hóa trong cùng pipeline. Mã và nhãn đăng ký không tham gia chấm điểm.
 
 ## Nguồn
 
